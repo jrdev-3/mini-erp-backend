@@ -14,7 +14,7 @@ Roadmap de implementação de infraestrutura e lógica de negócios do backend. 
 ## 📌 Progresso Macro dos Módulos
 
 *   [x] **Módulo 1: Autenticação e Usuários (`auth`)** ➔ [Ver Tarefas](auth.md)
-*   [ ] **Módulo 2: Contatos (`contact`)** ➔ [Ver Tarefas](contact.md)
+*   [x] **Módulo 2: Contatos (`contact`)** ➔ [Ver Tarefas](contact.md)
 *   [ ] **Módulo 3: Produtos e Categorias (`product`)** ➔ [Ver Tarefas](product.md)
 *   [ ] **Módulo 4: Estoque (`inventory`)** ➔ [Ver Tarefas](inventory.md)
 *   [ ] **Módulo 5: Vendas e PDV (`sale`)** ➔ [Ver Tarefas](sale.md)

@@ -29,15 +29,15 @@ Módulo responsável pelo gerenciamento de Clientes e Fornecedores sob isolament
     *   [x] Tratamento para aceitar o mesmo documento cadastrado em tenants diferentes (isolamento BOLA corporativo).
 
 ### 4. Camada de Apresentação e Roteamento (`Adapter/Router`)
-*   [ ] Desenvolver o `handler.go` contendo os endpoints:
+*   [x] Desenvolver o `handler.go` contendo os endpoints:
     *   `POST /api/v1/contacts` (Cria contato)
     *   `GET /api/v1/contacts` (Lista contatos do tenant com filtros opcionais de `is_customer` e `is_supplier`)
     *   `GET /api/v1/contacts/:id` (Obtém contato detalhado do tenant)
     *   `PUT /api/v1/contacts/:id` (Atualiza dados do contato)
     *   `DELETE /api/v1/contacts/:id` (Remove contato do tenant)
-*   [ ] Decorar os handlers do módulo com as tags do Swagger para documentação das rotas.
-*   [ ] Registrar as rotas no Echo em `routes.go` aplicando o middleware global de autenticação JWT e extração do `tenant_id` do contexto.
+*   [x] Decorar os handlers do módulo com as tags do Swagger para documentação das rotas.
+*   [x] Registrar as rotas no Echo em `routes.go` aplicando o middleware global de autenticação JWT e extração do `tenant_id` do contexto.
 
 ---
 
-## 📊 Status de Conclusão: `70%`
+## 📊 Status de Conclusão: `100%`
