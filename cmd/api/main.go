@@ -12,6 +12,7 @@ import (
 
 	_ "github.com/jrdev-3/mini-erp-backend/docs"
 	"github.com/jrdev-3/mini-erp-backend/internal/auth"
+	"github.com/jrdev-3/mini-erp-backend/internal/contact"
 	customMiddleware "github.com/jrdev-3/mini-erp-backend/internal/middleware"
 )
 
@@ -80,6 +81,12 @@ func main() {
 
 	// 5. Registrar as rotas no Echo
 	auth.RegisterRoutes(v1, authHandler, authMiddleware, adminMiddleware, superAdminMiddleware)
+
+	// Módulo de Contatos (contact)
+	contactRepo := contact.NewRepository(dbPool)
+	contactService := contact.NewService(contactRepo)
+	contactHandler := contact.NewHandler(contactService)
+	contact.RegisterRoutes(v1, contactHandler, authMiddleware)
 
 	// 6. Expor documentação do Swagger UI em ambientes locais/staging (oculta em produção)
 	if os.Getenv("APP_ENV") != "production" {
