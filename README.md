@@ -38,14 +38,14 @@ O objetivo deste Mini ERP é fornecer uma base sólida para a gestão de micro e
 
 O projeto foi projetado utilizando tecnologias modernas e eficientes do ecossistema Go:
 
-* **Linguagem:** [Go (Golang)](https://go.dev/) (foco em performance, concorrência nativa e baixo consumo de recursos).
-* **Framework Web / Roteador:** [Go-Chi](https://github.com/go-chi/chi) ou [Gin Gonic](https://github.com/gin-gonic/gin) (a ser definido para roteamento limpo e middlewares).
-* **Banco de Dados:** [PostgreSQL](https://www.postgresql.org/) (banco relacional robusto para garantir a integridade dos dados financeiros e de estoque).
-* **Persistência / ORM:** [GORM](https://gorm.io/) ou SQL puro com [sqlc](https://sqlc.dev/) (garantindo consultas performáticas e type-safety).
-* **Migrações:** [golang-migrate](https://github.com/golang-migrate/migrate) para controle de versão do esquema do banco de dados.
-* **Documentação:** [Swagger / OpenAPI](https://swagger.io/) para que a API seja facilmente testável e integrada com o front-end.
-* **Containers:** [Docker](https://www.docker.com/) e Docker Compose para padronização do ambiente de desenvolvimento.
-* **Hospedagem / Infra:** [Render](https://render.com/) para deploy da API e banco de dados gerenciado.
+* **Linguagem:** [Go (Golang) 1.26+](https://go.dev/) (foco em performance, concorrência nativa e baixo consumo de recursos).
+* **Framework Web / Roteador:** [Echo v5](https://echo.labstack.com/) para roteamento limpo e middlewares.
+* **Banco de Dados:** [PostgreSQL](https://www.postgresql.org/) (Supabase / Neon / local) para garantir a integridade dos dados financeiros e de estoque.
+* **Persistência:** SQL puro com [pgx/v5 (`pgxpool`)](https://github.com/jackc/pgx) para consultas performáticas e controle total das queries.
+* **Segurança:** Autenticação via **JWT** (`golang-jwt/jwt/v5`) + **RBAC** (`ADMIN`, `USER`, `SUPER_ADMIN`) e isolamento multi-tenant.
+* **Migrações:** Scripts SQL em `migrations/` (`up` e `down`) para controle de versão do esquema do banco de dados.
+* **Documentação:** [Swagger / OpenAPI](https://swagger.io/) (`echo-swagger/v2`) para testes e integração com o front-end.
+* **Containers & Hospedagem:** [Docker](https://www.docker.com/) e [Render](https://render.com/) para deploy contínuo da API.
 
 ---
 
@@ -57,19 +57,22 @@ A estrutura de pastas seguirá o padrão clássico da comunidade Go:
 
 ```text
 ├── cmd/
-│   └── api/                # Ponto de entrada da aplicação (main.go)
+│   └── api/
+│       └── main.go         # Ponto de entrada da aplicação e injeção de dependências
 ├── internal/
-│   ├── domain/             # Entidades de negócio e regras puras
-│   ├── customer/           # Módulo de Clientes (Handlers, Usecases, Repositories)
-│   ├── product/            # Módulo de Produtos/Estoque
-│   ├── sale/               # Módulo de Vendas
-│   ├── financial/          # Módulo Financeiro
-│   └── platform/
-│       ├── database/       # Configuração do banco de dados e migrações
-│       └── web/            # Middlewares, tratamento de erros e respostas HTTP
-├── pkg/                    # Código utilitário compartilhado que pode ser exportado
-├── docker-compose.yml      # Infraestrutura local (Postgres, PGAdmin, etc.)
-├── Makefile                # Atalhos para comandos de desenvolvimento
+│   ├── auth/               # Módulo de Autenticação, Tenants e Usuários (Concluído)
+│   ├── contact/            # Módulo de Contatos - Clientes e Fornecedores (Concluído)
+│   ├── product/            # Módulo de Produtos e Categorias
+│   ├── inventory/          # Módulo de Estoque
+│   ├── sale/               # Módulo de Vendas e PDV
+│   ├── finance/            # Módulo Financeiro
+│   └── middleware/         # Middlewares transversais (JWT Auth, RBAC)
+├── migrations/             # Scripts SQL de criação/reversão do schema
+├── docs/                   # Documentação Swagger/OpenAPI gerada
+├── architecture/           # Mapas de arquitetura, banco e segurança
+├── decisions/              # ADRs (Decisões de Arquitetura)
+├── tasks/                  # Roadmaps e checklists por módulo
+├── Dockerfile              # Imagem de produção
 └── README.md
 ```
 
@@ -82,31 +85,23 @@ A estrutura de pastas seguirá o padrão clássico da comunidade Go:
 
 ## 🚀 Como Executar o Projeto Localmente
 
-*(Instruções preliminares. Serão atualizadas conforme o código for desenvolvido).*
-
 ### Pré-requisitos
-* [Go 1.22+](https://go.dev/dl/) instalado.
-* [Docker](https://www.docker.com/products/docker-desktop/) & [Docker Compose](https://docs.docker.com/compose/) instalados.
+* [Go 1.26+](https://go.dev/dl/) instalado.
+* Banco de dados **PostgreSQL** (local, Supabase ou Neon).
 
 ### Passos
 1. Clone o repositório:
    ```bash
-   git clone <link-do-repositorio>
+   git clone https://github.com/jrdev-3/mini-erp-backend.git
    cd mini-erp-backend
    ```
-2. Configure as variáveis de ambiente criando um arquivo `.env` com base no `.env.example`.
-3. Suba os serviços de infraestrutura (banco de dados):
-   ```bash
-   docker-compose up -d
-   ```
-4. Execute as migrações do banco de dados (assim que configurado):
-   ```bash
-   make migrate-up
-   ```
-5. Rode a aplicação em modo de desenvolvimento:
+2. Configure as variáveis de ambiente criando um arquivo `.env` com base no `.env.example` (`DATABASE_URL`, `JWT_SECRET`, `PORT`, `APP_ENV`).
+3. Aplique o schema inicial no PostgreSQL usando `migrations/000001_initialize_schema.up.sql`.
+4. Rode a aplicação em modo de desenvolvimento:
    ```bash
    go run cmd/api/main.go
    ```
+5. Acesse a documentação Swagger em `http://localhost:8080/swagger/index.html` (disponível quando `APP_ENV` != `production`).
 
 ---
 
