@@ -1,27 +1,27 @@
 basePath: /
 definitions:
-  internal_auth.CreateUserRequest:
+  auth.CreateUserRequest:
     properties:
       email:
         type: string
       password:
         type: string
     type: object
-  internal_auth.LoginRequest:
+  auth.LoginRequest:
     properties:
       email:
         type: string
       password:
         type: string
     type: object
-  internal_auth.LoginResponse:
+  auth.LoginResponse:
     properties:
       token:
         type: string
       user:
-        $ref: '#/definitions/internal_auth.User'
+        $ref: '#/definitions/auth.User'
     type: object
-  internal_auth.RegisterRequest:
+  auth.RegisterRequest:
     properties:
       company_name:
         type: string
@@ -30,7 +30,7 @@ definitions:
       password:
         type: string
     type: object
-  internal_auth.SystemAnalytics:
+  auth.SystemAnalytics:
     properties:
       active_users:
         type: integer
@@ -39,7 +39,7 @@ definitions:
       total_users:
         type: integer
     type: object
-  internal_auth.User:
+  auth.User:
     properties:
       atualizado_em:
         type: string
@@ -57,10 +57,145 @@ definitions:
       tenant_id:
         type: string
     type: object
-  internal_auth.toggleRequest:
+  auth.toggleRequest:
     properties:
       active:
         type: boolean
+    type: object
+  contact.Contact:
+    properties:
+      atualizado_em:
+        type: string
+      bairro:
+        type: string
+      cep:
+        type: string
+      cidade:
+        type: string
+      criado_em:
+        type: string
+      documento:
+        description: CPF ou CNPJ (apenas números)
+        type: string
+      email:
+        type: string
+      estado:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      is_customer:
+        type: boolean
+      is_supplier:
+        type: boolean
+      nome_razao_social:
+        type: string
+      numero:
+        type: string
+      rua:
+        type: string
+      telefone:
+        type: string
+      tenant_id:
+        type: string
+      tipo_pessoa:
+        description: PF ou PJ
+        type: string
+    type: object
+  contact.ContactRequest:
+    properties:
+      bairro:
+        type: string
+      cep:
+        type: string
+      cidade:
+        type: string
+      documento:
+        description: CPF ou CNPJ (será limpo para conter apenas números)
+        type: string
+      email:
+        type: string
+      estado:
+        type: string
+      is_active:
+        description: Usado como ponteiro para poder validar se foi enviado no JSON
+        type: boolean
+      is_customer:
+        type: boolean
+      is_supplier:
+        type: boolean
+      nome_razao_social:
+        type: string
+      numero:
+        type: string
+      rua:
+        type: string
+      telefone:
+        type: string
+      tipo_pessoa:
+        description: PF ou PJ
+        type: string
+    type: object
+  product.Category:
+    properties:
+      atualizado_em:
+        type: string
+      criado_em:
+        type: string
+      id:
+        type: string
+      nome:
+        type: string
+      tenant_id:
+        type: string
+    type: object
+  product.CategoryRequest:
+    properties:
+      nome:
+        type: string
+    type: object
+  product.Product:
+    properties:
+      atualizado_em:
+        type: string
+      categoria_id:
+        type: string
+      codigo_sku:
+        type: string
+      criado_em:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      nome:
+        type: string
+      preco_custo:
+        type: number
+      preco_venda:
+        type: number
+      tenant_id:
+        type: string
+      unidade_medida:
+        type: string
+    type: object
+  product.ProductRequest:
+    properties:
+      categoria_id:
+        type: string
+      codigo_sku:
+        type: string
+      is_active:
+        type: boolean
+      nome:
+        type: string
+      preco_custo:
+        type: number
+      preco_venda:
+        type: number
+      unidade_medida:
+        type: string
     type: object
 host: localhost:8080
 info:
@@ -86,7 +221,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/internal_auth.User'
+              $ref: '#/definitions/auth.User'
             type: array
         "401":
           description: Não autorizado
@@ -122,14 +257,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/internal_auth.CreateUserRequest'
+          $ref: '#/definitions/auth.CreateUserRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/internal_auth.User'
+            $ref: '#/definitions/auth.User'
         "400":
           description: Dados inválidos ou e-mail já cadastrado
           schema:
@@ -176,7 +311,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/internal_auth.toggleRequest'
+          $ref: '#/definitions/auth.toggleRequest'
       produces:
       - application/json
       responses:
@@ -233,14 +368,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/internal_auth.LoginRequest'
+          $ref: '#/definitions/auth.LoginRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/internal_auth.LoginResponse'
+            $ref: '#/definitions/auth.LoginResponse'
         "400":
           description: E-mail ou senha obrigatórios
           schema:
@@ -280,14 +415,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/internal_auth.RegisterRequest'
+          $ref: '#/definitions/auth.RegisterRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/internal_auth.User'
+            $ref: '#/definitions/auth.User'
         "400":
           description: Dados inválidos ou e-mail já cadastrado
           schema:
@@ -303,6 +438,525 @@ paths:
       summary: Registrar novo Tenant e Administrador
       tags:
       - autenticacao
+  /api/v1/categories:
+    get:
+      description: Retorna todas as categorias de produto do tenant autenticado.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/product.Category'
+            type: array
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Listar categorias do tenant
+      tags:
+      - produtos
+    post:
+      consumes:
+      - application/json
+      description: Cadastra uma nova categoria de produto vinculada ao tenant autenticado.
+      parameters:
+      - description: Dados da categoria
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/product.CategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/product.Category'
+        "400":
+          description: Dados inválidos ou categoria já cadastrada no tenant
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Criar categoria de produto
+      tags:
+      - produtos
+  /api/v1/contacts:
+    get:
+      description: Retorna todos os contatos do tenant autenticado, com filtros opcionais
+        por cliente ou fornecedor.
+      parameters:
+      - description: Filtrar por clientes (true/false)
+        in: query
+        name: is_customer
+        type: boolean
+      - description: Filtrar por fornecedores (true/false)
+        in: query
+        name: is_supplier
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/contact.Contact'
+            type: array
+        "400":
+          description: Parâmetros de filtro inválidos
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Listar contatos do tenant
+      tags:
+      - contatos
+    post:
+      consumes:
+      - application/json
+      description: Cadastra um novo cliente ou fornecedor vinculado ao tenant autenticado.
+      parameters:
+      - description: Dados do contato
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/contact.ContactRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/contact.Contact'
+        "400":
+          description: Dados inválidos ou documento já cadastrado no tenant
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Criar novo contato
+      tags:
+      - contatos
+  /api/v1/contacts/{id}:
+    delete:
+      description: Remove um contato pertencente ao tenant autenticado.
+      parameters:
+      - description: ID do Contato
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Contato removido com sucesso
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Contato não encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Remover contato
+      tags:
+      - contatos
+    get:
+      description: Retorna os detalhes de um contato específico pertencente ao tenant
+        autenticado.
+      parameters:
+      - description: ID do Contato
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contact.Contact'
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Contato não encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Obter contato por ID
+      tags:
+      - contatos
+    put:
+      consumes:
+      - application/json
+      description: Atualiza os dados de um contato existente pertencente ao tenant
+        autenticado.
+      parameters:
+      - description: ID do Contato
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Novos dados do contato
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/contact.ContactRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contact.Contact'
+        "400":
+          description: Dados inválidos ou documento já cadastrado no tenant
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Contato não encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Atualizar contato
+      tags:
+      - contatos
+  /api/v1/products:
+    get:
+      description: Retorna os produtos ativos do tenant com paginação e filtros opcionais
+        por nome, SKU e categoria.
+      parameters:
+      - description: Filtrar por nome (busca parcial)
+        in: query
+        name: nome
+        type: string
+      - description: Filtrar por código SKU exato
+        in: query
+        name: codigo_sku
+        type: string
+      - description: Filtrar por ID da categoria
+        in: query
+        name: categoria_id
+        type: string
+      - description: Página (padrão 1)
+        in: query
+        name: page
+        type: integer
+      - description: Itens por página (padrão 20, máx 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/product.Product'
+            type: array
+        "400":
+          description: Parâmetros de paginação inválidos
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Listar produtos ativos do tenant
+      tags:
+      - produtos
+    post:
+      consumes:
+      - application/json
+      description: Cadastra um novo produto no catálogo do tenant autenticado.
+      parameters:
+      - description: Dados do produto
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/product.ProductRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/product.Product'
+        "400":
+          description: Dados inválidos ou SKU já cadastrado no tenant
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Categoria informada não encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Criar novo produto
+      tags:
+      - produtos
+  /api/v1/products/{id}:
+    delete:
+      description: Realiza a exclusão lógica (is_active = false) de um produto do
+        tenant autenticado.
+      parameters:
+      - description: ID do Produto
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Produto desativado com sucesso
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Produto não encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Desativar produto
+      tags:
+      - produtos
+    get:
+      description: Retorna os detalhes de um produto específico pertencente ao tenant
+        autenticado.
+      parameters:
+      - description: ID do Produto
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/product.Product'
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Produto não encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Obter produto por ID
+      tags:
+      - produtos
+    put:
+      consumes:
+      - application/json
+      description: Atualiza os dados de um produto existente pertencente ao tenant
+        autenticado.
+      parameters:
+      - description: ID do Produto
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Novos dados do produto
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/product.ProductRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/product.Product'
+        "400":
+          description: Dados inválidos ou SKU já cadastrado no tenant
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Produto ou categoria não encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Atualizar produto
+      tags:
+      - produtos
   /api/v1/system/analytics:
     get:
       consumes:
@@ -315,7 +969,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/internal_auth.SystemAnalytics'
+            $ref: '#/definitions/auth.SystemAnalytics'
         "401":
           description: Não autorizado
           schema:
@@ -352,7 +1006,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/internal_auth.User'
+              $ref: '#/definitions/auth.User'
             type: array
         "401":
           description: Não autorizado
@@ -394,7 +1048,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/internal_auth.toggleRequest'
+          $ref: '#/definitions/auth.toggleRequest'
       produces:
       - application/json
       responses:
