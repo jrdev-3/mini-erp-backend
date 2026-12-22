@@ -13,6 +13,7 @@ import (
 	_ "github.com/jrdev-3/mini-erp-backend/docs"
 	"github.com/jrdev-3/mini-erp-backend/internal/auth"
 	"github.com/jrdev-3/mini-erp-backend/internal/contact"
+	"github.com/jrdev-3/mini-erp-backend/internal/product"
 	customMiddleware "github.com/jrdev-3/mini-erp-backend/internal/middleware"
 )
 
@@ -87,6 +88,13 @@ func main() {
 	contactService := contact.NewService(contactRepo)
 	contactHandler := contact.NewHandler(contactService)
 	contact.RegisterRoutes(v1, contactHandler, authMiddleware)
+
+	// Módulo de Produtos e Categorias (product)
+	categoryRepo := product.NewCategoryRepository(dbPool)
+	productRepo := product.NewProductRepository(dbPool)
+	productService := product.NewService(categoryRepo, productRepo)
+	productHandler := product.NewHandler(productService)
+	product.RegisterRoutes(v1, productHandler, authMiddleware)
 
 	// 6. Expor documentação do Swagger UI em ambientes locais/staging (oculta em produção)
 	if os.Getenv("APP_ENV") != "production" {
