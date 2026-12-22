@@ -23,9 +23,6 @@ secrets.json
 *.sln
 *.sw?
 
-# Contexto local da IA (AGENTS.md)
-agents/
-
 # Logs e Arquivos de Sistema
 *.log
 .DS_Store
