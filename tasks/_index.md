@@ -15,7 +15,7 @@ Roadmap de implementação de infraestrutura e lógica de negócios do backend. 
 
 *   [x] **Módulo 1: Autenticação e Usuários (`auth`)** ➔ [Ver Tarefas](auth.md)
 *   [x] **Módulo 2: Contatos (`contact`)** ➔ [Ver Tarefas](contact.md)
-*   [ ] **Módulo 3: Produtos e Categorias (`product`)** ➔ [Ver Tarefas](product.md)
+*   [x] **Módulo 3: Produtos e Categorias (`product`)** ➔ [Ver Tarefas](product.md)
 *   [ ] **Módulo 4: Estoque (`inventory`)** ➔ [Ver Tarefas](inventory.md)
 *   [ ] **Módulo 5: Vendas e PDV (`sale`)** ➔ [Ver Tarefas](sale.md)
 *   [ ] **Módulo 6: Financeiro (`finance`)** ➔ [Ver Tarefas](finance.md)
