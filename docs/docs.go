@@ -806,6 +806,234 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/inventory/movements": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Registra uma movimentação manual (ENTRADA_COMPRA, SAIDA_VENDA, AJUSTE_INVENTARIO ou PERDA) de forma atômica, impedindo estoque negativo.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "estoque"
+                ],
+                "summary": "Registrar movimentação de estoque",
+                "parameters": [
+                    {
+                        "description": "Dados da movimentação",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/inventory.ManualMovementRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/inventory.MovementResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Dados inválidos ou saldo insuficiente",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Não autorizado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro interno no servidor",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/movements/{product_id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Retorna o histórico de movimentações de estoque de um produto específico do tenant autenticado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "estoque"
+                ],
+                "summary": "Listar extrato de movimentações de um produto",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID do Produto",
+                        "name": "product_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/inventory.Movement"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Não autorizado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro interno no servidor",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/stock": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Retorna todos os saldos de estoque registrados para o tenant autenticado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "estoque"
+                ],
+                "summary": "Listar saldos de estoque",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/inventory.Stock"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Não autorizado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro interno no servidor",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/stock/{product_id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Retorna o saldo atual e mínimo de um produto específico do tenant autenticado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "estoque"
+                ],
+                "summary": "Obter saldo de estoque de um produto",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID do Produto",
+                        "name": "product_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/inventory.Stock"
+                        }
+                    },
+                    "401": {
+                        "description": "Não autorizado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Saldo de estoque não encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro interno no servidor",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/products": {
             "get": {
                 "security": [
@@ -1575,6 +1803,83 @@ const docTemplate = `{
                 },
                 "tipo_pessoa": {
                     "description": "PF ou PJ",
+                    "type": "string"
+                }
+            }
+        },
+        "inventory.ManualMovementRequest": {
+            "type": "object",
+            "properties": {
+                "origem_id": {
+                    "type": "string"
+                },
+                "produto_id": {
+                    "type": "string"
+                },
+                "quantidade": {
+                    "type": "number"
+                },
+                "tipo_movimentacao": {
+                    "type": "string"
+                }
+            }
+        },
+        "inventory.Movement": {
+            "type": "object",
+            "properties": {
+                "data_movimentacao": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "origem_id": {
+                    "type": "string"
+                },
+                "produto_id": {
+                    "type": "string"
+                },
+                "quantidade": {
+                    "type": "number"
+                },
+                "tenant_id": {
+                    "type": "string"
+                },
+                "tipo_movimentacao": {
+                    "type": "string"
+                }
+            }
+        },
+        "inventory.MovementResponse": {
+            "type": "object",
+            "properties": {
+                "movement": {
+                    "$ref": "#/definitions/inventory.Movement"
+                },
+                "stock": {
+                    "$ref": "#/definitions/inventory.Stock"
+                }
+            }
+        },
+        "inventory.Stock": {
+            "type": "object",
+            "properties": {
+                "atualizado_em": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "produto_id": {
+                    "type": "string"
+                },
+                "quantidade_atual": {
+                    "type": "number"
+                },
+                "quantidade_minima": {
+                    "type": "number"
+                },
+                "tenant_id": {
                     "type": "string"
                 }
             }

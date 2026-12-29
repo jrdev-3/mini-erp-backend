@@ -137,6 +137,56 @@ definitions:
         description: PF ou PJ
         type: string
     type: object
+  inventory.ManualMovementRequest:
+    properties:
+      origem_id:
+        type: string
+      produto_id:
+        type: string
+      quantidade:
+        type: number
+      tipo_movimentacao:
+        type: string
+    type: object
+  inventory.Movement:
+    properties:
+      data_movimentacao:
+        type: string
+      id:
+        type: string
+      origem_id:
+        type: string
+      produto_id:
+        type: string
+      quantidade:
+        type: number
+      tenant_id:
+        type: string
+      tipo_movimentacao:
+        type: string
+    type: object
+  inventory.MovementResponse:
+    properties:
+      movement:
+        $ref: '#/definitions/inventory.Movement'
+      stock:
+        $ref: '#/definitions/inventory.Stock'
+    type: object
+  inventory.Stock:
+    properties:
+      atualizado_em:
+        type: string
+      id:
+        type: string
+      produto_id:
+        type: string
+      quantidade_atual:
+        type: number
+      quantidade_minima:
+        type: number
+      tenant_id:
+        type: string
+    type: object
   product.Category:
     properties:
       atualizado_em:
@@ -723,6 +773,154 @@ paths:
       summary: Atualizar contato
       tags:
       - contatos
+  /api/v1/inventory/movements:
+    post:
+      consumes:
+      - application/json
+      description: Registra uma movimentação manual (ENTRADA_COMPRA, SAIDA_VENDA,
+        AJUSTE_INVENTARIO ou PERDA) de forma atômica, impedindo estoque negativo.
+      parameters:
+      - description: Dados da movimentação
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/inventory.ManualMovementRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/inventory.MovementResponse'
+        "400":
+          description: Dados inválidos ou saldo insuficiente
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Registrar movimentação de estoque
+      tags:
+      - estoque
+  /api/v1/inventory/movements/{product_id}:
+    get:
+      description: Retorna o histórico de movimentações de estoque de um produto específico
+        do tenant autenticado.
+      parameters:
+      - description: ID do Produto
+        in: path
+        name: product_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/inventory.Movement'
+            type: array
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Listar extrato de movimentações de um produto
+      tags:
+      - estoque
+  /api/v1/inventory/stock:
+    get:
+      description: Retorna todos os saldos de estoque registrados para o tenant autenticado.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/inventory.Stock'
+            type: array
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Listar saldos de estoque
+      tags:
+      - estoque
+  /api/v1/inventory/stock/{product_id}:
+    get:
+      description: Retorna o saldo atual e mínimo de um produto específico do tenant
+        autenticado.
+      parameters:
+      - description: ID do Produto
+        in: path
+        name: product_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/inventory.Stock'
+        "401":
+          description: Não autorizado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Saldo de estoque não encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Obter saldo de estoque de um produto
+      tags:
+      - estoque
   /api/v1/products:
     get:
       description: Retorna os produtos ativos do tenant com paginação e filtros opcionais
